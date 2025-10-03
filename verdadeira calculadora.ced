@@ -1,0 +1,117 @@
+        ORG 0        ; Programa começa no endereço 0
+
+INICIO:  
+        ; Zera registradores
+        CLR R0
+        CLR R1
+        CLR R2
+        CLR R3
+        CLR R4
+
+        ; --- Entrada simulada ---
+        MOV #12, R0      ; Primeiro número
+        MOV #4, R1       ; Segundo número
+        MOV #42, R2      ; Operador (42 = '*')
+
+        ; --- Decisão pelo operador ---
+        CMP R2, #43       ; '+' ?
+        BEQ SOMA_CALL
+
+        CMP R2, #45       ; '-' ?
+        BEQ SUB_CALL
+
+        CMP R2, #42       ; '*' ?
+        BEQ MULT_CALL
+
+        CMP R2, #47       ; '/' ?
+        BEQ DIV_CALL
+
+        BR ERRO_OP        ; Nenhum operador válido
+
+
+; ==========================
+;   CHAMADAS DE FUNÇÕES
+; ==========================
+SOMA_CALL:    
+        JSR R5, SOMAR
+        BR MOSTRAR
+
+SUB_CALL:
+        JSR R5, SUBTRAIR
+        BR MOSTRAR
+
+MULT_CALL:
+        JSR R5, MULTIPLICAR
+        BR MOSTRAR
+
+DIV_CALL:
+        JSR R5, DIVIDIR
+        BR MOSTRAR
+
+
+; ==========================
+;   ROTINAS DE OPERAÇÃO
+; ==========================
+SOMAR:
+        MOV R0, R3
+        ADD R1, R3
+        RTS R5
+
+SUBTRAIR:
+        MOV R0, R3
+        SUB R1, R3
+        RTS R5
+
+MULTIPLICAR:
+        CLR R3
+        MOV R1, R4
+LOOP_MUL:
+        CMP R4, #0
+        BEQ FIM_MUL
+        ADD R0, R3
+        DEC R4
+        BR LOOP_MUL
+FIM_MUL:
+        RTS R5
+
+DIVIDIR:
+        CLR R3
+        MOV R0, R4
+LOOP_DIV:
+        CMP R4, R1
+        BLT FIM_DIV
+        SUB R1, R4
+        INC R3
+        BR LOOP_DIV
+FIM_DIV:
+        RTS R5
+
+
+; ==========================
+;   VISOR E ERRO
+; ==========================
+MOSTRAR:
+        JSR R5, SAIDA
+        BR ENCERRAR
+
+ERRO_OP:
+        MOV #69, R3       ; 'E'
+        MOV R3, #65500    ; Mostra erro
+        BR ENCERRAR
+
+SAIDA:
+        ; Converte número simples em ASCII
+        CMP R3, #10
+        BGE RET_SAIDA
+
+        ADD #48, R3
+        MOV R3, #65500
+RET_SAIDA:
+        RTS R5
+
+
+; ==========================
+;   FIM DO PROGRAMA
+; ==========================
+ENCERRAR:
+        HLT
